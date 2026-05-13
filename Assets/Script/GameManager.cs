@@ -10,40 +10,115 @@ public static GameManager Instance;
     
     private List<GameObject> pinSpawns = new List<GameObject>();
     private int numeroEssai = 0;
+    private int quillesTombeesPremierLancer = 0;
+    
+    [Header("Paramètres de Jeu")]
+    public int nombreDeTourtotal = 3;
+    public int presentTour = 1;
+    public bool jeuFini = false;
+    
+    [Header("Score")]
+    public int scoreTotal = 0;
+    private int bonusSpare = 5;
+    private int bonusStrike = 10;
     
     private void Awake()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
     }
-    
-    private void Start()
-    {
-        SpawnPins();
-    }
 
     public void OnBalleLancer()
     {
+        if (jeuFini) return;
         numeroEssai++;
-        Debug.Log("Essai numéro : " + numeroEssai);
-
-        if (IsStrike() || numeroEssai >= 2)
+        
+        int quillesTombeesCeLancer = CompterQuillesTombees();
+        
+        if (numeroEssai == 1)
         {
-            Debug.Log(IsStrike() ? "STRIKE !" : "Fin du tour.");
-            ResetPins();
+            quillesTombeesPremierLancer = quillesTombeesCeLancer;
+            scoreTotal += quillesTombeesCeLancer;
+
+            if (IsStrike())
+            {
+                Debug.Log("STRIKE !");
+                scoreTotal += bonusStrike;
+                TerminerLeTour();
+            }
+            else
+            {
+                Debug.Log("Premier lancer : " + quillesTombeesCeLancer + " quilles.");
+                ClearPinsTomber();
+            }
+        }
+        else if (numeroEssai == 2)
+        {
+            scoreTotal += quillesTombeesCeLancer;
+
+            if (IsSpare())
+            {
+                Debug.Log("SPARE !");
+                scoreTotal += bonusSpare;
+            }
+            else
+            {
+                Debug.Log("Deuxième lancer : " + quillesTombeesCeLancer + " quilles.");
+            }
+
+            TerminerLeTour();
+        }
+    }
+    
+    private void TerminerLeTour()
+    {
+        if (presentTour >= nombreDeTourtotal)
+        {
+            FinDePartie();
         }
         else
         {
-            Debug.Log("Deuxième chance...");
-            ClearPinsTomber();
+            presentTour++;
+            UI.Instance.EnJeu();
+            Invoke("ResetPins", 0f);
         }
+    }
+
+    private void FinDePartie()
+    {
+        StopAllCoroutines();
+        jeuFini = true;
+        UI.Instance.GameOver();
+    }
+    
+    private bool IsStrike()
+    {
+        return numeroEssai == 1 && RegarderSiToutPinsTomber();
+    }
+
+    private bool IsSpare()
+    {
+        return numeroEssai == 2 && RegarderSiToutPinsTomber();
+    }
+
+    private int CompterQuillesTombees()
+    {
+        int compteur = 0;
+        foreach (GameObject pin in pinSpawns)
+        {
+            if (pin != null && Vector3.Angle(pin.transform.up, Vector3.up) > 5f)
+            {
+                compteur++;
+            }
+        }
+        return compteur;
     }
     
     public void SpawnPins()
     {
         foreach (Transform t in pinPosition)
         {
-            Vector3 spawnPos = new Vector3(t.position.x, 0.35f, t.position.z);
+            Vector3 spawnPos = new Vector3(t.position.x, 2f, t.position.z);
             
             GameObject nouvelleQuille = Instantiate(pinPrefab, spawnPos, t.rotation);
             
@@ -79,12 +154,7 @@ public static GameManager Instance;
             }
         }
     }
-
-    private bool IsStrike()
-    {
-        return pinSpawns.Count == 0 || RegarderSiToutPinsTomber();
-    }
-
+    
     private bool RegarderSiToutPinsTomber()
     {
         if (pinSpawns.Count == 0) return true;

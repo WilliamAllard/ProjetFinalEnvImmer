@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
+
+[RequireComponent(typeof(UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable))]
 public class Balle : MonoBehaviour
 {
     private Vector3 positionDebut;
@@ -16,7 +18,7 @@ public class Balle : MonoBehaviour
     public HapticImpulsePlayer manetteGauche;
     public HapticImpulsePlayer manetteDroite;
 
-void Awake()
+    void Awake()
     {
         rb = GetComponent<Rigidbody>();
         grabInteractable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
@@ -37,14 +39,20 @@ void Awake()
         grabInteractable.selectExited.RemoveListener(OnBalleLancer);
     }
     
+    /// <summary>
+    /// Quand la balle est attrapée, permet d'arréter le Timer
+    /// </summary>
+    /// <param name="args"></param>
     private void OnBalleAttraper(SelectEnterEventArgs args)
     {
         CancelInvoke("ForceReset");
         estLancee = false;
-        
-        Debug.Log("Balle reprise en main : Timer annulé.");
     }
 
+    /// <summary>
+    /// Quand la Balle est lancée, un timer se lance et après le temps écouler la balle se reset (Comme si la balle tombe dans le Dalo)
+    /// </summary>
+    /// <param name="args"></param>
     private void OnBalleLancer(SelectExitEventArgs args)
     {
         if (!estLancee)
@@ -57,12 +65,18 @@ void Awake()
         }
     }
     
+    /// <summary>
+    /// Permet de forcée le Reset du Jeu (Soit en avancent un essaie ou en changeant le Tour)
+    /// </summary>
     private void ForceReset()
     {
         if (estLancee)
         {
-            Debug.Log("Temps mort : Reset forcé de la balle");
-            NotifyGameManager();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.OnBalleLancer();
+            }
+            ResetBall();
         }
     }
     
@@ -77,6 +91,9 @@ void Awake()
         manetteDroite.SendHapticImpulse(amplitude, duration);
     }
     
+    /// <summary>
+    /// Permet de Reset la Balle a sont point d'origne et stop le Timer
+    /// </summary>
     public void ResetBall()
     {
         CancelInvoke("ForceReset");
@@ -90,20 +107,15 @@ void Awake()
         rb.isKinematic = false; 
     }
 
+    /// <summary>
+    /// Regarde si la la balle est passée dans le Trigger et reset la Balle
+    /// </summary>
+    /// <param name="other"></param>
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("FinPiste"))
         {
-            Invoke("NotifyGameManager", 3f);
+            ResetBall();
         }
-    }
-
-    private void NotifyGameManager()
-    {
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.OnBalleLancer();
-        }
-        ResetBall();
     }
 }

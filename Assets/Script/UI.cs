@@ -41,6 +41,9 @@ public class UI : MonoBehaviour
         canvasFin.SetActive(etatActuel == EtatJeu.GameOver);
     }
 
+    /// <summary>
+    /// Permet de Jouer en Changent l'état. 
+    /// </summary>
     public void Jouer()
     {
         ChangerEtat(EtatJeu.EnJeu);
@@ -51,6 +54,9 @@ public class UI : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Permet de Rejouer
+    /// </summary>
     public void ReJouer()
     {
         if (GameManager.Instance != null)
@@ -67,12 +73,18 @@ public class UI : MonoBehaviour
         EnJeu();
     }
 
+    /// <summary>
+    /// Fin de Partie 
+    /// </summary>
     public void GameOver()
     {
         ChangerEtat(EtatJeu.GameOver);
         scoreTextFin.text = "Score Final : " + GameManager.Instance.scoreTotal;
     }
 
+    /// <summary>
+    /// Affichage du score en Jeu
+    /// </summary>
     public void EnJeu()
     {
         scoreTextEnJeu.text = "Score : " + GameManager.Instance.scoreTotal;

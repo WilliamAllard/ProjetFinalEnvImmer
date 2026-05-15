@@ -9,16 +9,16 @@ public static GameManager Instance;
     public GameObject pinPrefab;
     
     private List<GameObject> pinSpawns = new List<GameObject>();
-    private int numeroEssai = 0;
-    private int quillesTombeesPremierLancer = 0;
+    private int numeroEssai;
+    private int quillesTombeesPremierLancer;
     
     [Header("Paramètres de Jeu")]
     public int nombreDeTourtotal = 3;
     public int presentTour = 1;
-    public bool jeuFini = false;
-    
-    [Header("Score")]
-    public int scoreTotal = 0;
+    public bool jeuFini;
+
+    [Header("Score")] 
+    public int scoreTotal;
     private int bonusSpare = 5;
     private int bonusStrike = 10;
     
@@ -27,7 +27,10 @@ public static GameManager Instance;
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
     }
-
+    
+    /// <summary>
+    /// Quand la Balle est Lancer
+    /// </summary>
     public void OnBalleLancer()
     {
         if (jeuFini) return;
@@ -42,13 +45,12 @@ public static GameManager Instance;
 
             if (IsStrike())
             {
-                Debug.Log("STRIKE !");
                 scoreTotal += bonusStrike;
                 TerminerLeTour();
             }
             else
             {
-                Debug.Log("Premier lancer : " + quillesTombeesCeLancer + " quilles.");
+                UI.Instance.EnJeu();
                 ClearPinsTomber();
             }
         }
@@ -58,18 +60,16 @@ public static GameManager Instance;
 
             if (IsSpare())
             {
-                Debug.Log("SPARE !");
                 scoreTotal += bonusSpare;
-            }
-            else
-            {
-                Debug.Log("Deuxième lancer : " + quillesTombeesCeLancer + " quilles.");
             }
 
             TerminerLeTour();
         }
     }
     
+    /// <summary>
+    /// Fin d'un tour
+    /// </summary>
     private void TerminerLeTour()
     {
         if (presentTour >= nombreDeTourtotal)
@@ -80,27 +80,41 @@ public static GameManager Instance;
         {
             presentTour++;
             UI.Instance.EnJeu();
-            Invoke("ResetPins", 0f);
+            ResetPins();
         }
     }
 
+    /// <summary>
+    /// Fin de la Partie
+    /// </summary>
     private void FinDePartie()
     {
-        StopAllCoroutines();
         jeuFini = true;
         UI.Instance.GameOver();
     }
     
+    /// <summary>
+    /// Regarde si ses un Strike en regardant si ses bien l'essai 1 et que tout les pins sont tombée (1 strike = +10 point)
+    /// </summary>
+    /// <returns>Vrai si un strike, Faux si ses pas un strike</returns>
     private bool IsStrike()
     {
         return numeroEssai == 1 && RegarderSiToutPinsTomber();
     }
 
+    /// <summary>
+    /// Regarde si ses un Spare en regardant si ses bien l'essai 2 et que tout les pins sont tombée (1 spare = +5 point)
+    /// </summary>
+    /// <returns>Vrai si un Spare, Faux si ses pas un Spare</returns>
     private bool IsSpare()
     {
         return numeroEssai == 2 && RegarderSiToutPinsTomber();
     }
 
+    /// <summary>
+    /// Permet de comptée les Quilles tombées (1 quille = 1 point)
+    /// </summary>
+    /// <returns>Le nombre de quille tombée</returns>
     private int CompterQuillesTombees()
     {
         int compteur = 0;
@@ -114,6 +128,9 @@ public static GameManager Instance;
         return compteur;
     }
     
+    /// <summary>
+    /// L'apparition des Pins
+    /// </summary>
     public void SpawnPins()
     {
         foreach (Transform t in pinPosition)
@@ -126,6 +143,9 @@ public static GameManager Instance;
         }
     }
     
+    /// <summary>
+    /// Reset les Pins
+    /// </summary>
     public void ResetPins()
     {
         numeroEssai = 0;
@@ -140,6 +160,9 @@ public static GameManager Instance;
         SpawnPins();
     }
     
+    /// <summary>
+    /// Permet de Clear les pins qui sont déja tombée
+    /// </summary>
     private void ClearPinsTomber()
     {
         for (int i = pinSpawns.Count - 1; i >= 0; i--)
@@ -155,6 +178,10 @@ public static GameManager Instance;
         }
     }
     
+    /// <summary>
+    /// Permet de voir si tout les pins sont tombée pour un strike ou un spare
+    /// </summary>
+    /// <returns>Vrai si tout les quilles sont tombée, au sinon faux</returns>
     private bool RegarderSiToutPinsTomber()
     {
         if (pinSpawns.Count == 0) return true;

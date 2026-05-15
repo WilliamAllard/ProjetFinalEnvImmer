@@ -116,6 +116,10 @@ public class Balle : MonoBehaviour
     {
         if (other.CompareTag("FinPiste"))
         {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.OnBalleLancer();
+            }
             ResetBall();
         }
     }

@@ -61,16 +61,13 @@ public class UI : MonoBehaviour
     {
         if (GameManager.Instance != null)
         {
+            GameManager.Instance.ResetPins();
             GameManager.Instance.presentTour = 1;
             GameManager.Instance.scoreTotal = 0;
             
             ChangerEtat(EtatJeu.EnJeu);
             EnJeu();
-            
-            GameManager.Instance.SpawnPins();
         }
-        ChangerEtat(EtatJeu.EnJeu);
-        EnJeu();
     }
 
     /// <summary>

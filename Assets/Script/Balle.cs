@@ -1,16 +1,17 @@
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 
-[RequireComponent(typeof(UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable))]
+[RequireComponent(typeof(XRGrabInteractable))]
 public class Balle : MonoBehaviour
 {
     private Vector3 positionDebut;
     private Quaternion rotationDebut;
     private Rigidbody rb;
     
-    private UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable grabInteractable;
+    private XRGrabInteractable grabInteractable;
     
     private bool estLancee = false;
     private float tempsMaximumLancer = 10f;
@@ -21,7 +22,7 @@ public class Balle : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        grabInteractable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+        grabInteractable = GetComponent<XRGrabInteractable>();
         
         positionDebut = transform.position;
         rotationDebut = transform.rotation;
